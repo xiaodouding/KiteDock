@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KiteDock · 安卓配对</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f0f5f1;color:#183d34;font:15px/1.7 'Microsoft YaHei',sans-serif}main{margin:6vh auto;padding:0 16px;max-width:530px}header{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:bold}header b{display:grid;place-items:center;background:#155b45;color:#c7f891;border-radius:14px;width:44px;height:44px}small{font-size:12px;margin-left:auto;color:#547669}article{margin:22px 0;background:white;border:1px solid #dce8e0;border-radius:22px;padding:28px;box-shadow:0 12px 36px #184a3610}h2{margin:0;font-size:23px}p,li{color:#57736a;overflow-wrap:anywhere}button{font:inherit;font-weight:bold;padding:12px;border:none;border-radius:14px;cursor:pointer;background:#155b45;color:white;width:100%;margin-top:10px}button:disabled{opacity:.5}.minor{color:#425f56;background:#ebf2ee}img{display:block;margin:auto;width:min(100%,295px)}strong{display:block;letter-spacing:5px;text-align:center;font-size:32px}#err{color:#ad4936}#time{text-align:center;font-size:13px}#stop{background:none;color:#7c4940}#sent{padding-left:20px}#options{max-height:240px;overflow:auto}label{display:flex;gap:10px;align-items:center;padding:7px 4px;overflow-wrap:anywhere}input[type=checkbox]{accent-color:#161616;width:17px;height:17px;flex:none}#scope{font-size:14px;overflow-wrap:anywhere}#notice{color:#9e4533}body{background:#f6f6f6;color:#191919}article{border-color:#e8e8e8;box-shadow:0 10px 30px #00000008}button,header b{background:#171717;color:white}.minor{background:#f1f1f1;color:#222}p,li,small{color:#656565}</style>
+<main><header><b>✓</b>KiteDock<small>电脑端 · V2.3</small></header><article>
+<section id="start"><h2>连接你的手机</h2><p>在同一个可信的 Wi-Fi 下，打开安卓应用扫码。仅需配对一次。之后启动电脑端，已信任的手机可自动连接、查看授权对话、传文件并以你的身份下达指令。仅绑定自己的手机。</p><p>配对后可读写和管理当前账号全部可用聊天，包括新聊天和图片。可随时在本机限制为仅主聊天。</p><label><input id="remoteOnPair" type="checkbox" checked>配对成功后自动开启远程连接</label><p>外出可用手机流量连接。数据端到端加密，公共中继可见 IP、连接时间和流量大小。取消勾选则仅在局域网使用。</p><button id="on">开启安卓配对</button></section>
+<section hidden id="scan"><h2>用「KiteDock」扫码</h2><p>在手机应用内扫描下方二维码，再输入 8 位配对码。请勿分享截图。</p><p id="pairMode"></p><img id="qr" alt="扫码连接当前电脑"><strong id="pin"></strong></section>
+<section hidden id="trusted"><h2 id="device"></h2><p>已记住 1 台手机。打开手机应用可自动连接。更换手机请先取消信任。</p><div id="permissions"><button class="minor" id="expand">允许访问全部可用聊天</button><button class="minor" id="restrict">收回权限，仅保留主聊天</button><p>默认可访问当前账号所有可用的未归档聊天。收回后仅可访问主聊天，不撤回已提交的指令。</p></div><button id="continue" hidden>恢复手机访问</button></section>
+<section hidden id="mesh"><h2>移动网络 · 免注册</h2>
+<p id="meshState"></p><p>开启后，用已配对的手机在同一 Wi-Fi 打开 KiteDock 同步一次。外出优先直连，不通时使用 iroh 公共中继。数据端到端加密，第三方可见设备网络地址、连接时间和流量大小。无需 VPN 或账号。</p>
+<button id="enableMesh">开启远程连接</button><button class="minor" id="disableMesh">关闭远程连接</button><p id="meshError" role="alert"></p></section>
+<section hidden id="paired"><p>选择文件，发送到手机的「收件箱」。单个最大 5 GiB，按电脑可用空间检查。中断后请保留此页面续传。仅发送你选择的副本。</p><input type="file" id="file" multiple hidden><button id="pick">选择文件发到手机</button><button class="minor" id="retry" hidden>继续未完成的传输</button><p id="result" role="status"></p><ul id="sent"></ul></section>
+<section id="versions"><h2>版本与更新</h2><p id="releaseStatus" role="status" style="white-space:pre-line">正在读取版本…</p>
+<button class="minor" id="checkRelease">检查更新</button>
+<p><a hidden id="quark" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">打开夸克网盘下载</a></p>
+<input type="file" accept=".apk,.zip" hidden id="releaseFile"><button hidden class="minor" id="verifyRelease">校验下载文件</button>
+<p id="verified" role="status"></p></section>
+<p id="scope"></p><div id="time"></div><p id="err" role="alert"></p><button class="minor" id="off" hidden>暂停手机访问</button><button class="minor" id="forget" hidden>取消信任此手机</button></article><button id="stop">关闭安卓服务</button></main>
+<script>
+const $=id=>document.getElementById(id);let busy=false,closed=false,pairId=null,recipient=null;
+let release;
+async function checkRelease(refresh){
+ const button=$('checkRelease');button.disabled=true;release=null;
+ $('verified').textContent='';$('releaseStatus').textContent='正在检查版本…';
+ $('verifyRelease').hidden=$('quark').hidden=true;$('quark').removeAttribute('href');
+ try{
+  const response=await fetch('/updates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh})});
+  if(!response.ok)throw Error();
+  const m=await response.json();release=m;
+  let text=`电脑 ${m.installed} · 随包安卓 ${m.bundled}\n${m.status}`;
+  if(m.source==='online')text+=`\n${m.desktopUpdate?'发现电脑新版':'清单电脑版本'} ${m.desktop} · 安卓 ${m.android}\n${m.notes}`;
+  if(m.pcFirst)text+=`\n请先升级电脑端至 ${m.minDesktop} 或以上。`;
+  $('releaseStatus').textContent=text;
+  if(m.share){$('quark').href=m.share;$('quark').hidden=false}
+  $('verifyRelease').textContent=m.zipSha256?'校验 APK 或 ZIP':'校验随包 APK';
+  $('releaseFile').accept=m.zipSha256?'.zip,.apk':'.apk';$('verifyRelease').hidden=false;
+ }catch{$('releaseStatus').textContent='无法检查版本，请确认本机助手已启动。'}
+ finally{button.disabled=false}
+}
+$('checkRelease').onclick=()=>checkRelease(true);
+$('verifyRelease').onclick=()=>$('releaseFile').click();
+$('releaseFile').onchange=async e=>{
+ const file=e.target.files[0],m=release;if(!file||!m)return;e.target.value='';
+ const expected=/\.apk$/i.test(file.name)?m.apkSha256:/\.zip$/i.test(file.name)?m.zipSha256:null;
+ const result=$('verified');
+ if(!expected||file.size>256*1024*1024){result.textContent='请选择当前清单对应的安装包（不超过 256 MiB）。';return}
+ $('verifyRelease').disabled=true;result.textContent='正在本机校验 SHA-256…';
+ try{
+  const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  const ok=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===expected;
+  if(release===m)result.textContent=file.name+(ok?'：与版本清单一致。':'：与版本清单不符，请勿安装。');
+ }catch{if(release===m)result.textContent='无法校验，请勿安装。'}
+ finally{$('verifyRelease').disabled=false}
+};
+checkRelease(false);
+$('enableMesh').onclick=()=>load('route',{enabled:true});
+$('disableMesh').onclick=()=>load('route',{enabled:false});
+async function load(op='status',body={}){
+ if(closed)return;if(busy){if(op!=='status')setTimeout(()=>load(op,body),150);return}busy=true;
+ try{const r=await fetch('/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok&&op==='route'){$('meshError').textContent='未更改。请等待传输结束，确认电脑端组件完整后再试。';return}if(!r.ok)throw Error();const s=await r.json();
+ pairId=s.pairId;
+ if(s.active&&!s.trusted)$('pairMode').textContent=s.remoteOnPair?'本次配对后自动开启远程连接。公共中继可见 IP、时间和流量大小。':'本次配对仅限局域网。';
+ $('mesh').hidden=!s.trusted||!s.active;
+ if(op==='route'){$('meshError').textContent=''}
+ $('meshState').textContent=!s.route?'未开启':s.remote?'远程在线 · '+(s.path==='relay'?'加密中继':'点对点直连'):s.ready?'已开启 · 中继已连接，请确认手机已同步':'正在连接中继 · 局域网仍可用';
+ $('disableMesh').hidden=!s.route;$('enableMesh').hidden=s.route;
+ $('permissions').hidden=!s.active||!s.trusted;
+ $('expand').hidden=!!s.dynamic;$('restrict').hidden=!s.dynamic;
+ $('scope').textContent=s.threads?.length?(s.dynamic?'可切换全部可用聊天 · 当前及固定聊天：':'授权聊天：')+s.threads.map(t=>t.name).join('、'):'';
+ if(!s.paired)$('result').textContent='';
+ $('start').hidden=s.active||s.trusted||op==='stop';$('scan').hidden=!s.active||s.trusted;
+ $('trusted').hidden=$('forget').hidden=!s.trusted;$('continue').hidden=s.active||!s.trusted;
+ $('device').textContent=!s.active?'手机访问已暂停':s.online?'手机已连接':'等待手机自动连接';
+ $('paired').hidden=!s.paired;$('off').hidden=!s.active;
+ $('off').textContent=s.trusted?'暂停手机访问':'取消本次配对';
+ if(s.qr){if($('qr').getAttribute('src')!==s.qr)$('qr').src=s.qr}else $('qr').removeAttribute('src');
+ $('pin').textContent=s.pin?.replace(/(.{4})/,'$1 ')||'';$('time').textContent=s.active&&!s.trusted?'配对码剩余约 '+Math.max(0,Math.ceil((s.until-Date.now())/60000))+' 分钟':'';
+ $('sent').replaceChildren(...(s.files||[]).map(f=>{const li=document.createElement('li');li.textContent=f.name;return li}));$('err').textContent='';
+ if(op==='stop'){closed=true;$('stop').hidden=true;$('time').textContent='安卓服务已关闭'}
+ }catch{$('err').textContent='未连接到安卓服务，请检查电脑端是否正在运行。';$('scan').hidden=true;$('paired').hidden=true}finally{busy=false}
+}
+$('expand').onclick=()=>load('expand');$('restrict').onclick=()=>load('restrict');
+const block=4*1024**2;let pending=[];
+$('pick').onclick=()=>{recipient=pairId;$('file').click()};
+$('file').onchange=()=>{
+ const files=Array.from($('file').files);$('file').value='';if(!files.length)return;
+ if(files.some(f=>!f.size||f.size>5*1024**3)){$('result').textContent='请选择非空且单个不超过 5 GiB 的文件。';return}
+ pending=files.map(file=>({file,id:crypto.randomUUID(),target:recipient,offset:0}));transfer();
+};
+$('retry').onclick=()=>transfer();
+async function transfer(){
+ $('retry').hidden=true;$('pick').disabled=true;
+ try{
+  while(pending.length){
+   const item=pending[0],{file,id,target}=item;let failures=0;
+   while(item.offset<file.size){
+    if(!target||target!==pairId)throw Error('配对已变更，请重新选择文件。');
+    const end=Math.min(item.offset+block,file.size);
+    $('result').textContent='还剩 '+pending.length+' 件 · '+Math.floor(item.offset*100/file.size)+'% · '+file.name;
+    let r,data;
+    try{
+     r=await fetch('/chunk',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Pair-Id':target,'X-File-Name':encodeURIComponent(file.name),'X-Transfer-Id':id,'X-Total':String(file.size),'X-Offset':String(item.offset),'X-Final':end===file.size?'1':'0'},body:file.slice(item.offset,end),signal:AbortSignal.timeout(60000)});
+     if(r.ok)data=await r.json();
+    }catch{r=null}
+    if(!r||r.status===429){if(++failures>3)throw Error('连接中断或传输忙，请稍后续传。');await new Promise(ok=>setTimeout(ok,failures*800));continue}
+    if(r.status===507)throw Error('电脑空间不足，请腾出空间后续传。');
+    if(!r.ok||data.offset!==end||(end===file.size&&!data.id))throw Error('无法继续，请检查文件和配对后重新选择。');
+    item.offset=end;failures=0;
+   }
+   pending.shift();$('result').textContent='已放入手机收件箱：'+file.name;
+  }
+ }catch(e){$('result').textContent=e.message;$('retry').hidden=false}
+ finally{$('pick').disabled=false;load()}
+}
+const prompts={off:'暂停手机访问并清空本次收件箱列表？已配对的手机仍受信任。',stop:'关闭电脑端？下次启动仍会记住已绑定的手机。',forget:'取消信任并断开手机？下次连接需要重新扫码。'};
+$('on').onclick=()=>load('on',{remote:$('remoteOnPair').checked});
+for(const op of ['off','stop','forget','continue'])$(op).onclick=()=>{if(!prompts[op]||confirm(prompts[op]))load(op)};
+load();setInterval(()=>load(),2500);
+</script></html>

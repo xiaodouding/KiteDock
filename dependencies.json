@@ -1,0 +1,54 @@
+{
+  "app/iroh.jar": [
+    "https://repo.maven.apache.org/maven2/computer/iroh/iroh/2.0.0/iroh-2.0.0.jar",
+    "6708f3654aec694b5caee0291915b144e94f6a34c4d347f1928f9d616d7ddc8e"
+  ],
+  "app/kotlin-stdlib.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar",
+    "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
+  ],
+  "app/kotlinx-coroutines-core-jvm.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar",
+    "ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a"
+  ],
+  "app/annotations.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar",
+    "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
+  ],
+  "android/iroh-android.aar": [
+    "https://repo.maven.apache.org/maven2/computer/iroh/iroh-android/2.0.0/iroh-android-2.0.0.aar",
+    "e0d3c4b550eafa95e41f88e2d64787c0c4f59b20184e380b662d3e10974d6b28"
+  ],
+  "android/jna.aar": [
+    "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.aar",
+    "4dbeffffa665d97ad5aa7eee297531d3c841a86716ab7f774fd6956422b3cf38"
+  ],
+  "compiler/kotlin-compiler-embeddable.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.21/kotlin-compiler-embeddable-2.2.21.jar",
+    "9588fa696ac5507af764fd5660df6894185e12704ec1bc3f5cb772af4987f295"
+  ],
+  "compiler/kotlin-script-runtime.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.2.21/kotlin-script-runtime-2.2.21.jar",
+    "2b1519b427b514d1536c1b425674b03fe914af637924028e9959c6625442df51"
+  ],
+  "compiler/kotlin-reflect.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar",
+    "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+  ],
+  "compiler/kotlin-daemon-embeddable.jar": [
+    "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.2.21/kotlin-daemon-embeddable-2.2.21.jar",
+    "91c0673c22e44b054ae0314d323860ebe1f3aff3f0ebc74fff82c4733dde09be"
+  ],
+  "core.jar": [
+    "https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar",
+    "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82"
+  ],
+  "r8.jar": [
+    "https://storage.googleapis.com/r8-releases/raw/8.12.30/r8.jar",
+    "f353c4bfbba881dcea7859eb8551b98b48aeef353cbbf572fcc4d7f1677cbe98"
+  ],
+  "iroh.tgz": [
+    "https://registry.npmjs.org/@number0/iroh-win32-x64-msvc/-/iroh-win32-x64-msvc-2.0.0.tgz",
+    "9d794b399fdbaf8a6d0a729aceeaa26f2dd0d966833b825b2ba9765c88355d18"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "product": "KiteDock",
+  "desktop": "2.3",
+  "android": "1.9.3",
+  "code": 17,
+  "minDesktop": "2.0",
+  "apkSha256": "bc34d3682109c6b192af62d03247309d4c71d402a8b5992c8e895a8ed7ff03b7",
+  "notes": "增加版本检查、夸克下载入口及本地文件校验。检查更新需要电脑端 2.3 或以上。",
+  "share": "https://pan.quark.cn/s/2faf5f100753?pwd=bLBn",
+  "feed": ""
+}
