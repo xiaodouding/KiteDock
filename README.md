@@ -2,7 +2,47 @@
 
 # KiteDock · Windows × Android
 
-电脑留在桌上，手机接着聊。KiteDock 让你在 Android 上接续 Windows 电脑里的 Codex 对话，查看任务进度，补充指令，发送图片、文件和语音。**独立第三方项目，非 OpenAI 官方客户端。**
+KiteDock 是个人开发的第三方实验性工具，非 OpenAI 官方客户端或插件。它通过配套服务，让 Android 手机访问 Windows 电脑上的 Codex 对话、收发文件。
+
+> [!WARNING]
+> **下载前必读：项目已暂停开发与维护。Windows 2.3 / Android 1.9.3 不建议用于重要工作。**
+>
+> 如果你需要完整的中文界面、独立聊天派单、实时进度或可靠的中途干预，建议继续使用官方客户端，不安装本版。
+
+## 已知弊端与使用限制
+
+1. **不能直接连接正常启动的 Codex。** 需先保存工作，完全退出 Codex（含托盘），再从 **KiteDock - Codex** 专用入口启动。
+2. **中文界面可能受影响。** 测试类似启动方式时，我们遇到过部分中文菜单变成英文的情况，具体表现可能因 Codex 版本而异。
+3. **部分桌面功能可能缺失。** 同类测试中还出现过无法向其他独立聊天派发任务的情况，依赖多聊天协作的用户请特别注意。
+4. **手机进度可能滞后或显示错误。** 例如，电脑仍在执行任务，手机却显示任务已中断。
+5. **补充指令不一定在当前任务中生效。** 指令可能排到下一轮，也可能发送失败。需要立即纠正或停止任务时，请直接在电脑端操作并核实结果。
+6. **重复发送可能导致重复执行。** 网络异常或迟迟没有回执时，请先在电脑上核对消息和执行结果，不要连续重发。
+7. **远程连接涉及隐私和安全。** 受信任的手机能访问聊天和附件，还能请求电脑执行操作。新配对默认开启远程连接。仅使用局域网时，请在配对前取消勾选远程连接，不要分享配对码。
+8. **不保证后续兼容性。** Codex 更新后，部分功能可能失效。目前没有后续更新或维护计划。
+
+**如何切回官方入口？** 在电脑管理面板取消手机信任并停止手机服务，保存工作，完全退出 Codex（含托盘），再从原来的官方图标打开。**仅卸载 KiteDock 不会自动撤销设备信任。**
+
+## 为什么作者无法解决这些问题？
+
+我开发 KiteDock，是想让大家离开电脑后，仍能用手机查看 Codex 的工作进度、补充指令，继续手头的任务。反复测试后，有几个问题我始终没能解决。
+
+**1. 没找到能直接接入官方桌面当前任务的受支持接口。** 在本项目的验证范围内，我没找到一种受官方支持的方法，能让手机直接接入正常启动的 Codex 桌面客户端，并同步它正在执行的任务。因此，现有版本需要通过专用入口启动。
+
+**2. 没能兼顾手机连接和完整的桌面功能。** 专用入口会启动单独的后台服务。虽然手机可以通过它访问对话，但在类似的启动环境下，中文菜单和独立聊天派单等功能曾出现异常。我没能找到既保留这些功能、又让手机稳定接入的办法。
+
+**3. 能读到聊天记录，不等于能接管正在执行的任务。** 手机能看到之前说过什么，却不一定能确认电脑现在正在做什么，也不一定能把新指令送进当前这一轮。这是进度可能显示错误、补充指令可能排到下一轮的重要原因。
+
+**4. 我不愿以改动原有客户端为代价强行实现。** 我不希望为了让手机连上电脑，就去修改官方客户端程序、破坏原有安装环境，或采用未经支持的侵入式方案，给使用者增加安全风险和维护负担。
+
+## 写在最后
+
+我自己也是 Codex 的使用者。最初做这个工具，是为了方便自己，也希望能方便大家。遗憾的是，受限于目前能用的接口、技术方案和我个人的能力，经过多次尝试，仍然没能达到最初设想的效果。
+
+**我不希望一个原本为了提高工作效率而开发的工具，反而影响大家正常使用 Codex。**
+
+因此，我决定暂停本项目的开发与维护，保留源码和现有版本，仅供学习、研究和自行测试。如果未来有了更合适的官方接入方式，这些问题或许有机会解决，但我不作任何更新承诺。
+
+感谢大家的理解，也很抱歉没能把它做到最初设想的样子。
 
 [下载安装包](https://github.com/xiaodouding/KiteDock/releases/tag/v2.3) · [夸克网盘（提取码 bLBn）](https://pan.quark.cn/s/2faf5f100753?pwd=bLBn) · [详细安装与卸载](windows/README.md) · [English](#english) · [Build](#build)
 
@@ -30,7 +70,19 @@
 
 ## English
 
-KiteDock is an independent Android companion for Codex on Windows, not an official OpenAI app. Continue chats, follow progress, send follow-up instructions, share files, photos and voice messages, and receive notifications. The UI is primarily Chinese.
+KiteDock is an experimental third-party Android companion for Codex on Windows, not an official OpenAI app or plugin. The interface is primarily in Chinese.
+
+> [!WARNING]
+> **Development is paused. Do not rely on Windows 2.3 / Android 1.9.3 for critical work.**
+>
+> - KiteDock cannot attach to a running official desktop session. Save your work, fully exit Codex (including the tray), and relaunch via **KiteDock - Codex**. Seeing chat history does not mean the phone is following the active task.
+> - Progress can be stale or incorrect. Follow-ups may be queued for the next turn or fail. For urgent changes or stops, check the PC directly. Verify delivery before retrying to avoid duplicate actions.
+> - In tests with a similar launch setup, some menus switched to English and tools for assigning tasks to separate chats were unavailable. Results may vary by Codex version. Use the official launcher if you need these features or reliable live control.
+> - Remote access is enabled by default for new pairings. A trusted phone can access chats and attachments and request actions on the PC. For LAN-only use, disable remote access before pairing. Keep the pairing code private.
+
+**Why development and maintenance are paused:** I could not find a supported way to connect to the active turn of a normally launched Codex desktop session. Reading the same chat history does not provide reliable live status or control. The separate service used by the dedicated launcher let the phone connect, but I could not reliably preserve the full desktop experience. I chose not to modify the official client or risk disrupting users’ installations. The source and existing builds remain available for study and testing. Future compatibility and updates are not guaranteed.
+
+**Switching back:** Revoke phone trust and stop the phone service in the PC control panel. Save your work, fully exit Codex (including the tray), then reopen it from the official icon. Uninstalling KiteDock alone does not revoke trust.
 
 1. Download the Windows ZIP from [Releases](https://github.com/xiaodouding/KiteDock/releases/tag/v2.3), verify the SHA-256 and extract it. A compatible Windows x64 Codex installation, Primary Runtime, PowerShell 5.1 and Windows Script Host are required.
 2. Review `kitedock/SKILL.md` and the installer. Ask Codex to follow that file to install for the current user, create shortcuts, start the sign-in helper and open the pairing wizard. Install the included APK on Android 8+.
